@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>PES Toolkit</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#101317;--tx:#eceef2;--mut:#98a2b3;--line:#23282f;--ac:#3ecf8e;--ac2:#0f2219;--on:#03150d;--err:#f97066;--errbg:#2a1614;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;padding:12px 16px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:.5px}
+h1{font-size:17px;line-height:1.15;margin:0}
+.brand small{color:var(--mut);font-size:12px}
+.loadrow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.fname{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname.ok{color:var(--ac);font-weight:600}
+#msg{font-size:12.5px;color:var(--mut);margin-top:6px;min-height:0}
+#msg:empty{display:none}
+#msg.err{color:var(--err)}
+.tabs{display:flex;gap:4px;margin-top:10px;background:var(--card);padding:3px;border-radius:12px}
+.tabs button{flex:1;background:transparent;color:var(--mut);padding:9px 6px;font-size:14px;border-radius:9px}
+.tabs button.on{background:var(--ac2);color:var(--ac);box-shadow:var(--shadow)}
+main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
+.tab[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card[hidden]{display:none}
+.card h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mut);margin:0;font-size:13px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.step i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ac2);color:var(--ac);font-style:normal;font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.step b{display:block;font-size:14px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 15px;background:var(--ac);color:var(--on);cursor:pointer;display:inline-block;line-height:1.3;text-align:center}
+button.sec,.btn.sec{background:var(--ac2);color:var(--ac)}
+button:disabled{opacity:.45}
+button:active,.btn:active{transform:scale(.98)}
+input[type=file]{display:none}
+input[type=search],input[type=text],input[type=number],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);min-width:0}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.grow{flex:1 1 auto!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--mut);padding:8px 14px}
+.seg button.on{background:var(--ac2);color:var(--ac)}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px}
+.empty{text-align:center;padding:28px 16px}
+.empty p{margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card)}
+.wrap{max-height:58vh;overflow:auto;border-radius:8px}
+.nm{max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+code{background:var(--ac2);color:var(--ac);padding:1px 5px;border-radius:5px;font-size:12px}
+.u{border-top:1px solid var(--line);padding:12px 0}
+.u:first-child{border-top:0}
+.u .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.u .t select,.u .t input{width:auto;max-width:100%;padding:8px 10px}
+.u .out{font-weight:700;font-size:16px;color:var(--ac);word-break:break-all}
+.u .warn{color:var(--err);background:var(--errbg);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.u button{padding:8px 14px}
+details{margin:2px 0 0}
+summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:14px;padding:6px 0}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px;margin-top:8px}
+.kgrid label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.ktab th,.ktab td{text-align:left;font-size:13px;vertical-align:middle}
+.ktab td span{display:block;font-size:11px;color:var(--mut);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.ktab td span.ok{color:var(--ac)}
+.ktab label.btn{padding:6px 12px;font-size:13px}
+@media (min-width:600px){.kgrid{grid-template-columns:repeat(4,1fr)}.ktab td span{max-width:150px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><div class="logo">PES</div><div><h1>PES Toolkit</h1><small>EDIT.bin · Face/Hair · Kit — semua diproses di perangkat</small></div></div>
+  <div class="loadrow">
+    <label class="btn" for="f">Muat EDIT.bin</label>
+    <input id="f" type="file">
+    <span id="fn" class="fname">belum ada file</span>
+  </div>
+  <div id="msg"></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="pemain" class="on">Pemain</button>
+    <button data-tab="unnamed">Face / Hair</button>
+    <button data-tab="relink">Relink</button>
+    <button data-tab="kit">Kit</button>
+  </nav>
+</div></header>
+
+<main>
+<!-- TAB PEMAIN -->
+<section class="tab" id="tab-pemain">
+  <div class="card empty" id="pneed">
+    <h2>Muat EDIT.bin dulu</h2>
+    <p class="sub">Tekan <b>Muat EDIT.bin</b> di atas. Setelah terbaca, semua pemain tampil di sini dengan ID, Face, dan Hair.</p>
+  </div>
+
+  <div class="card" id="panel" hidden>
+    <input id="q" type="search" placeholder="Cari nama atau ID pemain…" autocomplete="off">
+    <div class="row" style="margin-top:12px">
+      <div class="seg" id="mode"><button data-m="slot" class="on">Slot</button><button data-m="raw">Raw</button></div>
+      <label class="chk"><input type="checkbox" id="wn"> sertakan nama di CSV</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="save">Simpan CSV</button>
+      <button id="copy" class="sec">Salin</button>
+      <span id="cnt" class="sub grow" style="text-align:right"></span>
+    </div>
+    <div class="hint"><b>Slot</b> = nomor seperti di PES Editor (Face = raw + 130, Hair = raw + 4205). <b>Raw</b> = angka asli di EDIT.bin.</div>
+  </div>
+
+  <div class="card" id="tcard" hidden>
+    <div class="wrap"><table>
+      <thead><tr><th>Nama</th><th>ID</th><th>Face</th><th>Hair</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div class="hint" id="more"></div>
+  </div>
+</section>
+
+<!-- TAB FACE / HAIR -->
+<section class="tab" id="tab-unnamed" hidden>
+  <div class="card empty" id="uneed">
+    <h2>Muat EDIT.bin dulu</h2>
+    <p class="sub">Fitur ini mencocokkan nama file face/hair ke pemain di EDIT.bin.</p>
+  </div>
+  <div class="card" id="ucard" hidden>
+    <h2>Deteksi unnamed_N.bin</h2>
+    <p class="sub">Pilih file face/hair pemain, mis. <code>Verratti_face.bin</code> dan <code>Verratti_hair.bin</code>. Nama file dicocokkan ke pemain, lalu otomatis diganti jadi <code>unnamed_&lt;slot&gt;.bin</code>.</p>
+    <div class="row" style="margin-top:12px">
+      <label class="btn" for="uf">Pilih file face/hair</label>
+      <input id="uf" type="file" multiple accept=".bin,*/*">
+      <button id="zipall" class="sec" hidden>Simpan semua (.zip)</button>
+    </div>
+    <div id="ures" style="margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- TAB RELINK -->
+<section class="tab" id="tab-relink" hidden>
+  <div class="card empty" id="rneed">
+    <h2>Muat EDIT.bin dulu</h2>
+    <p class="sub">Relink mengubah Mode, Face, dan Hair pemain lalu menyimpan EDIT.bin baru.</p>
+  </div>
+  <div class="card" id="rcard" hidden>
+    <h2>Relink face &amp; hair</h2>
+    <p class="sub">Cari pemain, atur slot, tambahkan ke daftar, lalu simpan EDIT.bin baru. File asli tidak diubah.</p>
+    <input id="rq" type="search" placeholder="Cari nama atau ID pemain…" autocomplete="off" style="margin-top:12px">
+    <div id="rlist"></div>
+    <div id="rform" hidden>
+      <div class="sep"></div>
+      <div class="row"><b id="rname" class="grow"></b><span class="sub" id="rid"></span></div>
+      <div class="hint" id="rcur" style="margin-top:2px"></div>
+      <div class="kgrid" style="margin-top:12px">
+        <label>Mode<select id="rmode"><option value="special">Special</option><option value="build">Build</option><option value="default">Default</option></select></label>
+        <label>Skin/Txt<input type="text" value="tidak diubah" disabled></label>
+        <label>Face slot<input type="number" id="rface" min="130" max="2177"></label>
+        <label>Hair slot<input type="number" id="rhair" min="4205" max="6252"></label>
+      </div>
+      <label class="row" style="margin-top:10px;gap:8px;justify-content:flex-start"><input type="checkbox" id="rsphair" checked style="width:auto"> Special hair</label>
+      <div class="hint" id="rinfo"></div>
+      <div class="row" style="margin-top:10px"><button class="sec" id="rfree">Cari slot kosong</button><button id="radd">Tambahkan ke daftar</button></div>
+      <div id="rfreelist" class="hint"></div>
+    </div>
+  </div>
+  <div class="card" id="rguide">
+    <h2>Cara relink (seperti di PES Editor)</h2>
+    <ol class="hint" style="padding-left:18px;line-height:1.7;margin:8px 0 0">
+      <li>Cek di tab <b>Face/Hair</b>: file <code>Nama_face.bin</code> otomatis diberi nomor <code>unnamed_N.bin</code>. Angka N itu sendiri adalah <b>Face ID</b> (atau <b>Hair ID</b> untuk file hair).</li>
+      <li>Cari pemain di sini, tekan <b>Pilih</b>.</li>
+      <li>Mode <b>Build</b> → ganti ke <b>Special</b>.</li>
+      <li>Isi <b>Face slot</b> dengan Face ID milik pemain asli file itu (contoh 723).</li>
+      <li>Centang <b>Special hair</b>, isi <b>Hair slot</b> dengan Hair ID (contoh 4798).</li>
+      <li>Tekan <b>Tambahkan ke daftar</b>, ulangi untuk pemain lain.</li>
+      <li>Tekan <b>Simpan EDIT.bin baru</b>, ganti nama jadi <code>EDIT.bin</code>, taruh di folder save.</li>
+    </ol>
+    <div class="hint">Mode Default: face ikut bawaan (131), hair tidak diubah. Mode Build: face tidak diubah, hair bisa diisi.</div>
+  </div>
+  <div class="card" id="rpend" hidden>
+    <h2>Perubahan <span id="rcnt" class="sub"></span></h2>
+    <div id="rpl"></div>
+    <div class="row" style="margin-top:12px"><button id="rsave">Simpan EDIT.bin baru</button><button class="sec" id="rclear">Kosongkan</button></div>
+    <div class="hint">Hasil disimpan sebagai <code>EDIT_relink.bin</code>. Ganti namanya jadi <code>EDIT.bin</code> untuk dipakai. <b>Backup EDIT.bin asli dulu.</b> Auto hair dan Skin/Txt tidak diubah (dibiarkan seperti aslinya).</div>
+    <div id="rmsg" class="hint"></div>
+  </div>
+</section>
+
+<!-- TAB KIT -->
+<section class="tab" id="tab-kit" hidden>
+  <div class="card" id="kcard">
+    <h2>Import kit PNG → .bin</h2>
+    <p class="sub">PNG format GDB: <code>kit.png</code> 1024×512, <code>numbers.png</code> 512×256, <code>font.png</code> 256×64.</p>
+    <div class="sep"></div>
+
+    <div class="step"><i>1</i><div style="flex:1;min-width:0"><b>Pilih tim &amp; slot</b>
+      <input id="kteam" list="kteams" type="text" placeholder="Ketik nama tim, mis. ENGLAND" style="margin-top:8px">
+      <datalist id="kteams"></datalist>
+      <details open><summary>Slot unnamed (terisi otomatis, bisa diubah)</summary>
+        <div class="kgrid" id="kslots"></div></details>
+    </div></div>
+
+    <div class="step"><i>2</i><div style="flex:1;min-width:0"><b>Pilih PNG</b>
+      <div class="row" style="margin:8px 0"><label class="btn sec" for="kdir">Pilih folder tim (PC)</label>
+      <input id="kdir" type="file" webkitdirectory multiple><span class="sub">atau pilih satu per satu:</span></div>
+      <table class="ktab"><thead><tr><th></th><th>Kit</th><th>Nomor</th><th>Font</th></tr></thead><tbody id="kfiles"></tbody></table>
+      <details><summary>Opsional: pakai file kit asli</summary>
+        <div class="hint" style="margin-top:0">Dipakai untuk tekstur yang PNG-nya tidak dipilih. Kalau kosong, tekstur kedua disalin dari yang ada.</div>
+        <div class="row" style="margin-top:8px" id="kbase"></div></details>
+    </div></div>
+
+    <div class="step" style="margin-bottom:0"><i>3</i><div style="flex:1;min-width:0"><b>Buat file</b>
+      <div class="row" style="margin-top:8px"><button id="kbuild">Buat .bin</button><button id="kzip" class="sec" hidden>Simpan semua (.zip)</button></div>
+      <div id="kmsg" class="hint"></div>
+    </div></div>
+    <div id="kres" style="margin-top:6px"></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const REC=228, BASE=0x308, FACE_OFF=202, HAIR_OFF=200, ID_OFF=0x20, NAME_OFF=0x52, NAME_LEN=46;
+const FACE_ADD=130, HAIR_ADD=4205, SHOW=300;
+let players=[], mode="slot", view=[], editBuf=null;
+const $=id=>document.getElementById(id);
+
+// Dekripsi EDIT.bin PES 2013 (port dari decrypt.dll bawaan PES Editor)
+function decrypt(buf){
+  const b=new Uint8Array(buf.slice(0)); const n=b.length;
+  if(n<BASE+REC) throw new Error("File terlalu kecil, bukan EDIT.bin PES 2013.");
+  let eax=b[0x306]|(b[0x307]<<8);
+  for(let i=1;i<=0x302;i++){
+    const ecx=eax, edx=eax;
+    eax=(Math.imul(eax,0x41c64e6d)+0x3039)|0;
+    b[i+3]^=(edx>>>((ecx>>>16)&15))&255;
+  }
+  eax=((b[0x306]|(b[0x307]<<8))^(b[0x304]|(b[0x305]<<8)))&0xffff;
+  for(let i=BASE;i<n;i++){
+    const ecx=eax, edx=eax;
+    eax=(Math.imul(eax,0x41c64e6d)+0x3039)|0;
+    b[i]^=(edx>>>((ecx>>>16)&15))&255;
+  }
+  return b;
+}
+function parse(b){
+  // header terdekripsi harus berisi "Edit Data" (UTF-16LE) di offset 4
+  const hdr="Edit Data"; for(let i=0;i<hdr.length;i++) if(b[4+i*2]!==hdr.charCodeAt(i)||b[5+i*2]!==0)
+    throw new Error("Bukan EDIT.bin PES 2013 (header tidak cocok).");
+  const dv=new DataView(b.buffer), td=new TextDecoder("utf-8"), out=[];
+  for(let o=BASE;o+REC<=b.length;o+=REC){
+    const id=dv.getUint32(o+ID_OFF,true);
+    if(id===0xFFFFFFFF) break;           // akhir tabel pemain (slot kosong)
+    if(id===0) continue;                 // DUMMY
+    let e=o+NAME_OFF, end=e; while(end<e+NAME_LEN&&b[end]) end++;
+    out.push({id, off:o, name:td.decode(b.subarray(e,end)),
+      linked:(b[o+199]&0x40)!==0, face:dv.getUint16(o+FACE_OFF,true)&0x7ff, hair:dv.getUint16(o+HAIR_OFF,true)&0x7ff});
+  }
+  return out;
+}
+const F=p=>mode==="slot"?p.face+FACE_ADD:p.face, H=p=>mode==="slot"?p.hair+HAIR_ADD:p.hair;
+function csvq(s){return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function buildCSV(){
+  const wn=$("wn").checked;
+  let s=(wn?"Name,":"")+"ID,Face,Hair\n";
+  for(const p of view) s+=(wn?csvq(p.name)+",":"")+p.id+","+F(p)+","+H(p)+"\n";
+  return s;
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  view=q?players.filter(p=>p.name.toLowerCase().includes(q)||String(p.id)===q||String(p.id).startsWith(q)):players;
+  const sh=view.slice(0,SHOW);
+  $("tb").innerHTML=sh.map(p=>`<tr><td class="nm">${esc(p.name)}</td><td>${p.id}</td><td>${F(p)}</td><td>${H(p)}</td></tr>`).join("");
+  $("cnt").textContent=view.length.toLocaleString("id-ID")+" pemain";
+  $("more").textContent=view.length>SHOW?`Menampilkan ${SHOW} pertama dari ${view.length.toLocaleString("id-ID")}. CSV memuat semua ${q?"hasil pencarian":"pemain"}.`:"";
+}
+function msg(t,err){const m=$("msg");m.textContent=t;m.className=err?"err":""}
+function saveText(name,text){
+  if(window.AndroidBridge&&AndroidBridge.saveFile){AndroidBridge.saveFile(name,text);return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+$("f").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  $("fn").textContent=f.name;$("fn").classList.remove("ok"); msg("Membaca & mendekripsi…");
+  const r=new FileReader();
+  r.onerror=()=>msg("Gagal membaca file.",1);
+  r.onload=()=>{
+    setTimeout(()=>{
+      try{
+        editBuf=decrypt(r.result);players=parse(editBuf);pending.clear();renderRelink();
+        if(!players.length) throw new Error("Tidak ada pemain ditemukan.");
+        msg("Selesai: "+players.length.toLocaleString("id-ID")+" pemain terbaca.");
+        $("panel").hidden=false;$("tcard").hidden=false;$("ucard").hidden=false;$("pneed").hidden=true;$("uneed").hidden=true;renderRelink();$("fn").classList.add("ok");render();renderU();
+      }catch(x){msg(x.message,1);$("panel").hidden=true;$("tcard").hidden=true;$("ucard").hidden=true;$("pneed").hidden=false;$("uneed").hidden=false;$("fn").classList.remove("ok");}
+    },30);
+  };
+  r.readAsArrayBuffer(f);
+});
+$("q").addEventListener("input",render);
+$("wn").addEventListener("change",()=>{});
+$("mode").addEventListener("click",e=>{
+  const m=e.target.dataset.m; if(!m) return; mode=m;
+  for(const b of $("mode").children) b.classList.toggle("on",b.dataset.m===m); render();
+});
+$("save").addEventListener("click",()=>saveText("pemain_id_face_hair_"+mode+".csv",buildCSV()));
+$("copy").addEventListener("click",async()=>{
+  const t=buildCSV();
+  try{await navigator.clipboard.writeText(t);msg("Tersalin ("+view.length+" baris).");}
+  catch(_){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");msg("Tersalin ("+view.length+" baris).");}catch(__){msg("Gagal menyalin, pakai Simpan CSV.",1)}ta.remove();}
+});
+
+// ===== Deteksi unnamed_N.bin =====
+let ufiles=[]; // {file,buf,kind,query,cands,sel}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[_\-.]+/g," ").replace(/\s+/g," ").trim();
+function parseFileName(fn){
+  const base=fn.replace(/\.[^.]*$/,"");
+  let kind=null;
+  const m=base.match(/(^|[_\-\s.])(face|hair)([_\-\s.]|$)/i);
+  if(m) kind=m[2].toLowerCase();
+  let q=base.replace(/(^|[_\-\s.])(face|hair)(?=[_\-\s.]|$)/ig," ").trim();
+  return {kind,query:q};
+}
+function findCands(q){
+  const nq=norm(q); if(!nq) return [];
+  if(/^\d+$/.test(nq)){const id=+nq;return players.filter(p=>p.id===id)}
+  const ex=[],ws=[],inc=[];
+  for(const p of players){
+    const n=norm(p.name); if(!n) continue;
+    if(n===nq) ex.push(p);
+    else if(n.split(" ").pop()===nq||nq.split(" ").pop()===n.split(" ").pop()&&n.includes(nq.split(" ")[0])) ws.push(p);
+    else if(n.includes(nq)) inc.push(p);
+  }
+  return ex.concat(ws,inc).slice(0,12);
+}
+function slotOf(p,kind){return kind==="face"?p.face+FACE_ADD:p.hair+HAIR_ADD}
+function shareCount(p,kind){const v=slotOf(p,kind);let c=0;for(const x of players) if(x.linked&&slotOf(x,kind)===v) c++;return c}
+function outName(u){const p=u.cands[u.sel];return p&&u.kind?"unnamed_"+slotOf(p,u.kind)+".bin":null}
+function renderU(){
+  const box=$("ures");box.innerHTML="";
+  ufiles.forEach((u,i)=>{
+    const d=document.createElement("div");d.className="u";
+    const on=outName(u),p=u.cands[u.sel];
+    let h=`<div class="sub" style="margin:0 0 6px">${esc(u.file.name)} · ${(u.file.size/1024).toFixed(0)} KB</div><div class="t">`
+      +`<select data-k="kind"><option value="">jenis?</option><option value="face"${u.kind==="face"?" selected":""}>Face</option><option value="hair"${u.kind==="hair"?" selected":""}>Hair</option></select>`
+      +`<input type="text" data-k="q" value="${esc(u.query)}" size="14" placeholder="nama / ID pemain">`;
+    if(u.cands.length>1) h+=`<select data-k="sel">`+u.cands.map((c,j)=>`<option value="${j}"${j===u.sel?" selected":""}>${esc(c.name)} (ID ${c.id})</option>`).join("")+`</select>`;
+    h+=`</div>`;
+    if(on){
+      const sc=shareCount(p,u.kind);
+      h+=`<div class="t" style="margin-top:8px"><span class="out">→ ${on}</span><button data-k="save">Simpan</button></div>`
+        +`<div class="hint">${esc(p.name)} · ID ${p.id} · ${u.kind==="face"?"Face":"Hair"} slot ${slotOf(p,u.kind)}</div>`;
+      if(!p.linked){let g=0;for(const x of players) if(!x.linked&&slotOf(x,u.kind)===slotOf(p,u.kind)) g++;
+        h+=`<div class="warn">⚠ ${esc(p.name)} belum memakai face/hair real di EDIT.bin. Slot ${slotOf(p,u.kind)} hanya slot generic yang dipakai ${g} pemain lain, jadi nomor ini BUKAN milik dia — jangan ditimpa. Relink dulu ke slot real di PES Editor.</div>`;}
+      else if(sc>1) h+=`<div class="warn">⚠ Slot ${slotOf(p,u.kind)} dipakai ${sc} pemain real — menimpa unnamed ini akan mengubah semuanya.</div>`;
+      else h+=`<div class="hint" style="color:var(--ac)">✓ Slot real, dipakai 1 pemain.</div>`;
+    } else h+=`<div class="warn" style="margin-top:6px">${!u.kind?"Pilih jenis Face/Hair. ":""}${u.cands.length?"":"Pemain tidak ditemukan — ubah kolom nama/ID."}</div>`;
+    d.innerHTML=h;
+    d.addEventListener("change",e=>{const k=e.target.dataset.k;if(k==="kind")u.kind=e.target.value||null;if(k==="sel")u.sel=+e.target.value;if(k==="q"){u.query=e.target.value;u.cands=findCands(u.query);u.sel=0}renderU()});
+    d.addEventListener("click",e=>{if(e.target.dataset.k==="save")saveBin(outName(u),new Uint8Array(u.buf),"application/octet-stream")});
+    box.appendChild(d);
+  });
+  const n=ufiles.filter(outName).length;$("zipall").hidden=n<2;
+}
+function b64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function saveBin(name,u8,mime){
+  if(window.AndroidBridge&&AndroidBridge.saveBinary){AndroidBridge.saveBinary(name,b64(u8),mime);return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:mime}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(fs){ // STORE, tanpa kompresi
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of fs){
+    const nm=enc.encode(f.name),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.data.length;
+  }
+  let cds=0;for(const x of cd)cds+=x.length;
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+  const all=parts.concat(cd,[new Uint8Array(e.buffer)]);let len=0;for(const x of all)len+=x.length;
+  const out=new Uint8Array(len);let o=0;for(const x of all){out.set(x,o);o+=x.length}return out;
+}
+$("uf").addEventListener("change",async e=>{
+  const fl=[...e.target.files];ufiles=[];
+  for(const f of fl){
+    const {kind,query}=parseFileName(f.name);
+    const cands=findCands(query);
+    ufiles.push({file:f,buf:await f.arrayBuffer(),kind,query,cands,sel:0});
+  }
+  renderU();e.target.value="";
+});
+$("zipall").addEventListener("click",()=>{
+  const seen=new Set(),fs=[];
+  for(const u of ufiles){const n=outName(u);if(!n)continue;if(seen.has(n)){msg("Dua file menghasilkan nama sama: "+n,1);return}seen.add(n);fs.push({name:n,data:new Uint8Array(u.buf)})}
+  saveBin("unnamed_files.zip",makeZip(fs),"application/zip");
+});
+
+
+// ===== Kit PNG -> .bin (PES 2013: WESYS + zlib + tekstur WE00 8-bit palet) =====
+const KITS=[["PES1","dt0c",6358,2158,2159,3182,3183,6359,2160,2161,3184,3185],["CZECH REPUBLIC","dt0c",6360,2162,2163,3186,3187,6361,2164,2165,3188,3189],["ENGLAND","dt0c",6362,2166,2167,3190,3191,6363,2168,2169,3192,3193],["FRANCE","dt0c",6364,2170,2171,3194,3195,6365,2172,2173,3196,3197],["ITALY","dt0c",6366,2174,2175,3198,3199,6367,2176,2177,3200,3201],["DELFINO PESCARA","dt0c",6368,2178,2179,3202,3203,6369,2180,2181,3204,3205],["PORTUGAL","dt0c",6370,2182,2183,3206,3207,6371,2184,2185,3208,3209],["SPAIN","dt0c",6372,2186,2187,3210,3211,6373,2188,2189,3212,3213],["SWEDEN","dt0c",6374,2190,2191,3214,3215,6375,2192,2193,3216,3217],["ATALANTA","dt0c",6376,2194,2195,3218,3219,6377,2196,2197,3220,3221],["AC SIENA","dt0c",6378,2198,2199,3222,3223,6379,2200,2201,3224,3225],["JAPAN","dt0c",6380,2202,2203,3226,3227,6381,2204,2205,3228,3229],["NÁUTICO","dt0c",6382,2206,2207,3230,3231,6383,2208,2209,3232,3233],["AUSTRALIA","dt0c",6384,2210,2211,3234,3235,6385,2212,2213,3236,3237],["ICELAND","dt0c",6386,2214,2215,3238,3239,6387,2216,2217,3240,3241],["REFREE","dt0c",6388,2218,2219,3242,3243,6389,2220,2221,3244,3245],["AS NANCY LORRAINE","dt0c",6390,2222,2223,3246,3247,6391,2224,2225,3248,3249],["FC BARCELONA","dt0c",6392,2226,2227,3250,3251,6393,2228,2229,3252,3253],["LYON","dt0c",6394,2230,2231,3254,3255,6395,2232,2233,3256,3257],["STADE RENNAIS FC","dt0c",6396,2234,2235,3258,3259,6397,2236,2237,3260,3261],["LEVANTE","dt0c",6398,2238,2239,3262,3263,6399,2240,2241,3264,3265],["FC SOCHAUX-MONTBÉLIARD","dt0c",6400,2242,2243,3266,3267,6401,2244,2245,3268,3269],["ESTAC TROYES","dt0c",6402,2246,2247,3270,3271,6403,2248,2249,3272,3273],["GIRONDINS DE BORDEAUX","dt0c",6404,2250,2251,3274,3275,6405,2252,2253,3276,3277],["WILLEM II","dt0c",6406,2254,2255,3278,3279,6407,2256,2257,3280,3281],["FC PORTO","dt0c",6408,2258,2259,3282,3283,6409,2260,2261,3284,3285],["EC BAHIA","dt0c",6410,2262,2263,3286,3287,6411,2264,2265,3288,3289],["INTER","dt0c",6412,2266,2267,3290,3291,6413,2268,2269,3292,3293],["AS NANCY LORRAINE","dt0c",6414,2270,2271,3294,3295,6415,2272,2273,3296,3297],["SÃO PAULO","dt0c",6416,2274,2275,3298,3299,6417,2276,2277,3300,3301],["FC LORIENT","dt0c",6418,2278,2279,3302,3303,6419,2280,2281,3304,3305],["BOTAFOGO","dt0c",6420,2282,2283,3306,3307,6421,2284,2285,3308,3309],["OLYMPIQUE DE MARSEILLE","dt0c",6422,2286,2287,3310,3311,6423,2288,2289,3312,3313],["MONTPELLIER HÉRAULT SC","dt0c",6424,2290,2291,3314,3315,6425,2292,2293,3316,3317],["CORITIBA","dt0c",6426,2294,2295,3318,3319,6427,2296,2297,3320,3321],["FIGUEIRENSE","dt0c",6428,2298,2299,3322,3323,6429,2300,2301,3324,3325],["U.C. SAMPDORIA","dt0c",6430,2302,2303,3326,3327,6431,2304,2305,3328,3329],["BOLOGNA","dt0c",6432,2306,2307,3330,3331,6433,2308,2309,3332,3333],["CALCIO CATANIA","dt0c",6434,2310,2311,3334,3335,6435,2312,2313,3336,3337],["CR FLAMENGO","dt0c",6436,2314,2315,3338,3339,6437,2316,2317,3340,3341],["CHIEVO VERONA","dt0c",6438,2318,2319,3342,3343,6439,2320,2321,3344,3345],["AC FIORENTINA","dt0c",6440,2322,2323,3346,3347,6441,2324,2325,3348,3349],["SL BENFICA","dt0c",6442,2326,2327,3350,3351,6443,2328,2329,3352,3353],["JUVENTUS F.C.","dt0c",6444,2330,2331,3354,3355,6445,2332,2333,3356,3357],["OGC NICE","dt0c",6446,2334,2335,3358,3359,6447,2336,2337,3360,3361],["S.S.C. NAPOLI","dt0c",6448,2338,2339,3362,3363,6449,2340,2341,3364,3365],["VASCO DA GAMA","dt0c",6450,2342,2343,3366,3367,6451,2344,2345,3368,3369],["PARIS SAINT-GERMAIN","dt0c",6452,2346,2347,3370,3371,6453,2348,2349,3372,3373],["PARMA F.C.","dt0c",6454,2350,2351,3374,3375,6455,2352,2353,3376,3377],["STADE BRESTOIS 29","dt0c",6456,2354,2355,3378,3379,6457,2356,2357,3380,3381],["A.S. ROMA","dt0c",6458,2358,2359,3382,3383,6459,2360,2361,3384,3385],["FC TWENTE","dt0c",6460,2362,2363,3386,3387,6461,2364,2365,3388,3389],["UDINESE CALCIO","dt0c",6462,2366,2367,3390,3391,6463,2368,2369,3392,3393],["AS SAINT-ETIENNE","dt0c",6464,2370,2371,3394,3395,6465,2372,2373,3396,3397],["AJAX","dt0c",6466,2374,2375,3398,3399,6467,2376,2377,3400,3401],["REAL MADRID","dt0c",6468,2378,2379,3402,3403,6469,2380,2381,3404,3405],["ADO DEN HAAG","dt0c",6470,2382,2383,3406,3407,6471,2384,2385,3408,3409],["VALENCIA CF","dt0c",6472,2386,2387,3410,3411,6473,2388,2389,3412,3413],["AZ","dt0c",6474,2390,2391,3414,3415,6475,2392,2393,3416,3417],["CLUB BRUGGE KV","dt0c",6476,2394,2395,3418,3419,6477,2396,2397,3420,3421],["FEYENOORD","dt0c",6478,2398,2399,3422,3423,6479,2400,2401,3424,3425],["CFR CLUJ","dt0c",6480,2402,2403,3426,3427,6481,2404,2405,3428,3429],["SC HEERENVEEN","dt0c",6482,2406,2407,3430,3431,6483,2408,2409,3432,3433],["HERACLES ALMELO","dt0c",6484,2410,2411,3434,3435,6485,2412,2413,3436,3437],["NAC BREDA","dt0c",6486,2414,2415,3438,3439,6487,2416,2417,3440,3441],["FC GRONINGEN","dt0c",6488,2418,2419,3442,3443,6489,2420,2421,3444,3445],["N.E.C. NIJMEGEN","dt0c",6490,2422,2423,3446,3447,6491,2424,2425,3448,3449],["PSV","dt0c",6492,2426,2427,3450,3451,6493,2428,2429,3452,3453],["RODA JC KERKRADE","dt0c",6494,2430,2431,3454,3455,6495,2432,2433,3456,3457],["TORINO F.C.","dt0c",6496,2434,2435,3458,3459,6497,2436,2437,3460,3461],["PALMEIRAS","dt0c",6498,2438,2439,3462,3463,6499,2440,2441,3464,3465],["FC UTRECHT","dt0c",6500,2442,2443,3466,3467,6501,2444,2445,3468,3469],["TOULOUSE FC","dt0c",6502,2446,2447,3470,3471,6503,2448,2449,3472,3473],["VVV-VENLO","dt0c",6504,2450,2451,3474,3475,6505,2452,2453,3476,3477],["FC SPARTAK MOSCOW","dt0c",6506,2454,2455,3478,3479,6507,2456,2457,3480,3481],["WIS?A KRAKÓW SA","dt0c",6508,2458,2459,3482,3483,6509,2460,2461,3484,3485],["LOSC LILLE","dt0c",6510,2462,2463,3486,3487,6511,2464,2465,3488,3489],["MÁLAGA CF","dt0c",6512,2466,2467,3490,3491,6513,2468,2469,3492,3493],["MANCHESTER UNITED","dt0c",6514,2470,2471,3494,3495,6515,2472,2473,3496,3497],["RCD ESPANYOL","dt0c",6516,2474,2475,3498,3499,6517,2476,2477,3500,3501],["RCD MALLORCA","dt0c",6518,2478,2479,3502,3503,6519,2480,2481,3504,3505],["CELTA DE VIGO","dt0c",6520,2482,2483,3506,3507,6521,2484,2485,3508,3509],["GETAFE CF","dt0c",6522,2486,2487,3510,3511,6523,2488,2489,3512,3513],["RC DEPORTIVO LA CORUÑA","dt0c",6524,2490,2491,3514,3515,6525,2492,2493,3516,3517],["REAL VALLADOLID","dt0c",6526,2494,2495,3518,3519,6527,2496,2497,3520,3521],["A.C. MILAN","dt0c",6528,2498,2499,3522,3523,6529,2500,2501,3524,3525],["REAL ZARAGOZA","dt0c",6530,2502,2503,3526,3527,6531,2504,2505,3528,3529],["OLYMPIACOS FC","dt0c",6532,2506,2507,3530,3531,6533,2508,2509,3532,3533],["FLUMINENSE FC","dt0c",6534,2510,2511,3534,3535,6535,2512,2513,3536,3537],["PANATHINAIKOS F.C.","dt0c",6536,2514,2515,3538,3539,6537,2516,2517,3540,3541],["SC INTERNACIONAL","dt0c",6538,2518,2519,3542,3543,6539,2520,2521,3544,3545],["ATLÉTICO DE MADRID","dt0c",6540,2522,2523,3546,3547,6541,2524,2525,3548,3549],["FC SCHALKE 04","dt0c",6542,2526,2527,3550,3551,6543,2528,2529,3552,3553],["RAYO VALLECANO","dt0c",6544,2530,2531,3554,3555,6545,2532,2533,3556,3557],["RSC ANDERLECHT","dt0c",6546,2534,2535,3558,3559,6547,2536,2537,3560,3561],["GRÊMIO","dt0c",6548,2538,2539,3562,3563,6549,2540,2541,3564,3565],["AEK ATHENS FC","dt0c",6550,2542,2543,3566,3567,6551,2544,2545,3568,3569],["S.S. LAZIO","dt0c",6552,2546,2547,3570,3571,6553,2548,2549,3572,3573],["SC BASTIA","dt0c",6554,2550,2551,3574,3575,6555,2552,2553,3576,3577],["OLYMPIACOS FC","dt0c",6556,2554,2555,3578,3579,6557,2556,2557,3580,3581],["NK DINAMO ZAGREB","dt0c",6558,2558,2559,3582,3583,6559,2560,2561,3584,3585],["SPORTING","dt0c",6560,2562,2563,3586,3587,6561,2564,2565,3588,3589],["SPARTA PRAHA","dt0c",6562,2566,2567,3590,3591,6563,2568,2569,3592,3593],["F.C. COPENHAGEN","dt0c",6564,2570,2571,3594,3595,6565,2572,2573,3596,3597],["SANTOS FC","dt0c",6566,2574,2575,3598,3599,6567,2576,2577,3600,3601],["GALATASARAY A.S.","dt0c",6568,2578,2579,3602,3603,6569,2580,2581,3604,3605],["STADE DE REIMS","dt0c",6570,2582,2583,3606,3607,6571,2584,2585,3608,3609],["CROATIA","dt0c",6572,2586,2587,3610,3611,6573,2588,2589,3612,3613],["GREECE","dt0c",6574,2590,2591,3614,3615,6575,2592,2593,3616,3617],["PONTE PRETA","dt0c",6576,2594,2595,3618,3619,6577,2596,2597,3620,3621],["PORTUGUESA","dt0c",6578,2598,2599,3622,3623,6579,2600,2601,3624,3625],["VALENCIENNES FC","dt0c",6580,2602,2603,3626,3627,6581,2604,2605,3628,3629],["SPORT RECIFE","dt0c",6582,2606,2607,3630,3631,6583,2608,2609,3632,3633],["ATLÉTICO GOIANIENSE","dt0c",6584,2610,2611,3634,3635,6585,2612,2613,3636,3637],["PEC ZWOLLE","dt0c",6586,2614,2615,3638,3639,6587,2616,2617,3640,3641],["SC INTERNACIONAL","dt0c",6588,2618,2619,3642,3643,6589,2620,2621,3644,3645],["FC BAYERN MÜNCHEN","dt0c",6590,2622,2623,3646,3647,6591,2624,2625,3648,3649],["SCOTLAND","dt0c",6592,2626,2627,3650,3651,6593,2628,2629,3652,3653],["TURKEY","dt0c",6594,2630,2631,3654,3655,6595,2632,2633,3656,3657],["REAL BETIS","dt0c",6596,2634,2635,3658,3659,6597,2636,2637,3660,3661],["GHANA","dt0c",6598,2638,2639,3662,3663,6599,2640,2641,3664,3665],["ATHLETIC CLUB","dt0c",6600,2642,2643,3666,3667,6601,2644,2645,3668,3669],["PES2","dt0c",6602,2646,2647,3670,3671,6603,2648,2649,3672,3673],["CELTIC FC","dt0c",6604,2650,2651,3674,3675,6605,2652,2653,3676,3677],["GENOA CFC","dt0c",6606,2654,2655,3678,3679,6607,2656,2657,3680,3681],["ATLÉTICO MINEIRO","dt0c",6608,2658,2659,3682,3683,6609,2660,2661,3684,3685],["FENERBAHÇE SK","dt0c",6610,2662,2663,3686,3687,6611,2664,2665,3688,3689],["PAOK F.C.","dt0c",6612,2666,2667,3690,3691,6613,2668,2669,3692,3693],["MOTHERWELL FC","dt0c",6614,2670,2671,3694,3695,6615,2672,2673,3696,3697],["NORDSJAELLAND","dt0c",6616,2674,2675,3698,3699,6617,2676,2677,3700,3701],["FC DYNAMO KYIV","dt0c",6618,2678,2679,3702,3703,6619,2680,2681,3704,3705],["SC BRAGA","dt0c",6620,2682,2683,3706,3707,6621,2684,2685,3708,3709],["PARIS SAINT-GERMAIN","dt0c",6622,2686,2687,3710,3711,6623,2688,2689,3712,3713],["GRANADA CF","dt0c",6624,2690,2691,3714,3715,6625,2692,2693,3716,3717],["JUVENTUS FC","dt0c",6626,2694,2695,3718,3719,6627,2696,2697,3720,3721],["BESIKTAS JK","dt0c",6628,2698,2699,3722,3723,6629,2700,2701,3724,3725],["PES3","dt0c",6630,2702,2703,3726,3727,6631,2704,2705,3728,3729],["SC BRAGA","dt0c",6632,2706,2707,3730,3731,6633,2708,2709,3732,3733],["MÁLAGA CF","dt0c",6634,2710,2711,3734,3735,6635,2712,2713,3736,3737],["VITESSE","dt0c",6636,2714,2715,3738,3739,6637,2716,2717,3740,3741],["RSC ANDERLECHT","dt0c",6638,2718,2719,3742,3743,6639,2720,2721,3744,3745],["SHAKHTAR DONETSK","dt0c",6640,2722,2723,3746,3747,6641,2724,2725,3748,3749],["CLUB BRUGGE KV","dt0c",6642,2726,2727,3750,3751,6643,2728,2729,3752,3753],["NORDSJAELLAND","dt0c",6644,2730,2731,3754,3755,6645,2732,2733,3756,3757],["FC SCHALKE 04","dt0c",6646,2734,2735,3758,3759,6647,2736,2737,3760,3761],["PFC CSKA MOSKVA","dt0c",6648,2738,2739,3762,3763,6649,2740,2741,3764,3765],["CFR CLUJ","dt0c",6650,2742,2743,3766,3767,6651,2744,2745,3768,3769],["FC ZENIT ST. PETERSBURG","dt0c",6652,2746,2747,3770,3771,6653,2748,2749,3772,3773],["CA OSASUNA","dt0c",6654,2750,2751,3774,3775,6655,2752,2753,3776,3777],["SEVILLA FC","dt0c",6656,2754,2755,3778,3779,6657,2756,2757,3780,3781],["PES4","dt0c",6658,2758,2759,3782,3783,6659,2760,2761,3784,3785],["FC SPARTAK MOSCOW","dt0c",6660,2762,2763,3786,3787,6661,2764,2765,3788,3789],["CELTIC FC","dt0c",6662,2766,2767,3790,3791,6663,2768,2769,3792,3793],["GALATASARAY A.S","dt0c",6664,2770,2771,3794,3795,6665,2772,2773,3796,3797],["MONTPELLIER HÉRAULT SC","dt0c",6666,2774,2775,3798,3799,6667,2776,2777,3800,3801],["MOTHERWELL FC","dt0c",6668,2778,2779,3802,3803,6669,2780,2781,3804,3805],["PES5","dt0c",6670,2782,2783,3806,3807,6671,2784,2785,3808,3809],["PES6","dt0c",6672,2786,2787,3810,3811,6673,2788,2789,3812,3813],["PES7","dt0c",6674,2790,2791,3814,3815,6675,2792,2793,3816,3817],["REAL SOCIEDAD","dt0c",6676,2794,2795,3818,3819,6677,2796,2797,3820,3821],["BOLOGNA FC","dt0c",6678,2798,2799,3822,3823,6679,2800,2801,3824,3825],["PES8","dt0c",6680,2802,2803,3826,3827,6681,2804,2805,3828,3829],["PES9","dt0c",6682,2806,2807,3830,3831,6683,2808,2809,3832,3833],["PES10","dt0c",6684,2810,2811,3834,3835,6685,2812,2813,3836,3837],["NORTHERN IRELAND","dt0c",6686,2814,2815,3838,3839,6687,2816,2817,3840,3841],["PES11","dt0c",6688,2818,2819,3842,3843,6689,2820,2821,3844,3845],["PES12","dt0c",6690,2822,2823,3846,3847,6691,2824,2825,3848,3849],["EVIAN THONON GAILLARD","dt0c",6692,2826,2827,3850,3851,6693,2828,2829,3852,3853],["AC AJACCIO","dt0c",6694,2830,2831,3854,3855,6695,2832,2833,3856,3857],["FEYENOORD","dt0c",6696,2834,2835,3858,3859,6697,2836,2837,3860,3861],["U.S.C. PALERMO","dt0c",6698,2838,2839,3862,3863,6699,2840,2841,3864,3865],["PES13","dt0c",6700,2842,2843,3866,3867,6701,2844,2845,3868,3869],["OLYMPIACOS FC","dt0c",6702,2846,2847,3870,3871,6703,2848,2849,3872,3873],["PANATHINAIKOS F.C.","dt0c",6704,2850,2851,3874,3875,6705,2852,2853,3876,3877],["PES14","dt0c",6706,2854,2855,3878,3879,6707,2856,2857,3880,3881],["PES15","dt0c",6708,2858,2859,3882,3883,6709,2860,2861,3884,3885],["FC ZENIT ST. PETERSBURG","dt0c",6710,2862,2863,3886,3887,6711,2864,2865,3888,3889],["MANCHESTER UNITED","dt0c",6712,2866,2867,3890,3891,6713,2868,2869,3892,3893],["SL BENFICA (CHL)","dt0c",6714,2870,2871,3894,3895,6715,2872,2873,3896,3897],["PES16","dt0c",6716,2874,2875,3898,3899,6717,2876,2877,3900,3901],["LOSC LILLE","dt0c",6718,2878,2879,3902,3903,6719,2880,2881,3904,3905],["PES17","dt0c",6720,2882,2883,3906,3907,6721,2884,2885,3908,3909],["FC PORTO","dt0c",6722,2886,2887,3910,3911,6723,2888,2889,3912,3913],["PES18","dt0c",6724,2890,2891,3914,3915,6725,2892,2893,3916,3917],["PES19","dt0c",6726,2894,2895,3918,3919,6727,2896,2897,3920,3921],["FC BARCELONA","dt0c",6728,2898,2899,3922,3923,6729,2900,2901,3924,3925],["PES 20","dt0c",6730,2902,2903,3926,3927,6731,2904,2905,3928,3929],["PES 21","dt0c",6732,2906,2907,3930,3931,6733,2908,2909,3932,3933],["PES 22","dt0c",6734,2910,2911,3934,3935,6735,2912,2913,3936,3937],["TURKEY","dt0c",6736,2914,2915,3938,3939,6737,2916,2917,3940,3941],["PES 23","dt0c",6738,2918,2919,3942,3943,6739,2920,2921,3944,3945],["SHAKHTAR DONETSK","dt0c",6740,2922,2923,3946,3947,6741,2924,2925,3948,3949],["PES 24","dt0c",6742,2926,2927,3950,3951,6743,2928,2929,3952,3953],["PES 25","dt0c",6744,2930,2931,3954,3955,6745,2932,2933,3956,3957],["F.C. COPENHAGEN","dt0c",6746,2934,2935,3958,3959,6747,2936,2937,3960,3961],["GERMANY","dt0c",6748,2938,2939,3962,3963,6749,2940,2941,3964,3965],["PES 26","dt0c",6750,2942,2943,3966,3967,6751,2944,2945,3968,3969],["PES 27","dt0c",6752,2946,2947,3970,3971,6753,2948,2949,3972,3973],["PES 28","dt0c",6754,2950,2951,3974,3975,6755,2952,2953,3976,3977],["PES 29","dt0c",6756,2954,2955,3978,3979,6757,2956,2957,3980,3981],["FC DYNAMO KYIV","dt0c",6758,2958,2959,3982,3983,6759,2960,2961,3984,3985],["PES 30","dt0c",6760,2962,2963,3986,3987,6761,2964,2965,3988,3989],["PES 31","dt0c",6762,2966,2967,3990,3991,6763,2968,2969,3992,3993],["PES 32","dt0c",6764,2970,2971,3994,3995,6765,2972,2973,3996,3997],["NK DINAMO ZAGREB","dt0c",6766,2974,2975,3998,3999,6767,2976,2977,4000,4001],["PES 33","dt0c",6768,2978,2979,4002,4003,6769,2980,2981,4004,4005],["UDINESE CALCIO","dt0c",6770,2982,2983,4006,4007,6771,2984,2985,4008,4009],["VALENCIA FC","dt0c",6772,2986,2987,4010,4011,6773,2988,2989,4012,4013],["A.C. MILAN","dt0c",6774,2990,2991,4014,4015,6775,2992,2993,4016,4017],["REAL MADRID","dt0c",6776,2994,2995,4018,4019,6777,2996,2997,4020,4021],["PES 34","dt0c",6778,2998,2999,4022,4023,6779,3000,3001,4024,4025],["PES 35","dt0c",6780,3002,3003,4026,4027,6781,3004,3005,4028,4029],["AJAX","dt0c",6782,3006,3007,4030,4031,6783,3008,3009,4032,4033],["FC BAYERN MÜNCHEN","dt0c",6784,3010,3011,4034,4035,6785,3012,3013,4036,4037],["PES 36","dt0c",6786,3014,3015,4038,4039,6787,3016,3017,4040,4041],["PES 37","dt0c",6788,3018,3019,4042,4043,6789,3020,3021,4044,4045],["PES 38","dt0c",6790,3022,3023,4046,4047,6791,3024,3025,4048,4049],["PES 40","dt0c",6792,3026,3027,4050,4051,6793,3028,3029,4052,4053],["ARSENAL F.C.","dt0c",6794,3030,3031,4054,4055,6795,3032,3033,4056,4057],["BOCA JUNIORS","dt0c",6796,3034,3035,4058,4059,6797,3036,3037,4060,4061],["GODOY CRUZ","dt0c",6798,3038,3039,4062,4063,6799,3040,3041,4064,4065],["LANÚS","dt0c",6800,3042,3043,4066,4067,6801,3044,3045,4068,4069],["C.A. VÉLEZ SARSFIELD","dt0c",6802,3046,3047,4070,4071,6803,3048,3049,4072,4073],["BOLIVAR","dt0c",6804,3050,3051,4074,4075,6805,3052,3053,4076,4077],["REAL POTOSÍ","dt0c",6806,3054,3055,4078,4079,6807,3056,3057,4080,4081],["TIGRES","dt0c",6808,3058,3059,4082,4083,6809,3060,3061,4084,4085],["SC CORINTHIANS","dt0c",6810,3062,3063,4086,4087,6811,3064,3065,4088,4089],["CR FLAMENGO","dt0c",6812,3066,3067,4090,4091,6813,3068,3069,4092,4093],["FLUMINENSE FC","dt0c",6814,3070,3071,4094,4095,6815,3072,3073,4096,4097],["SC INTERNACIONAL","dt0c",6816,3074,3075,4098,4099,6817,3076,3077,4100,4101],["SANTOS FC","dt0c",6818,3078,3079,4102,4103,6819,3080,3081,4104,4105],["VASCO DA GAMA","dt0c",6820,3082,3083,4106,4107,6821,3084,3085,4108,4109],["UNIÓN ESPAÑOLA","dt0c",6822,3086,3087,4110,4111,6823,3088,3089,4112,4113],["UNIVERSIDAD CATÓLICA","dt0c",6824,3090,3091,4114,4115,6825,3092,3093,4116,4117],["UNIVERSIDAD DE CHILE","dt0c",6826,3094,3095,4118,4119,6827,3096,3097,4120,4121],["ATLÉTICO NACIONAL","dt0c",6828,3098,3099,4122,4123,6829,3100,3101,4124,4125],["JUNIOR","dt0c",6830,3102,3103,4126,4127,6831,3104,3105,4128,4129],["ONCE CALDAS","dt0c",6832,3106,3107,4130,4131,6833,3108,3109,4132,4133],["C.S. EMELEC","dt0c",6834,3110,3111,4134,4135,6835,3112,3113,4136,4137],["EL NACIONAL","dt0c",6836,3114,3115,4138,4139,6837,3116,3117,4140,4141],["S.D. QUITO","dt0c",6838,3118,3119,4142,4143,6839,3120,3121,4144,4145],["CHIVAS","dt0c",6840,3122,3123,4146,4147,6841,3124,3125,4148,4149],["CRUZ AZUL","dt0c",6842,3126,3127,4150,4151,6843,3128,3129,4152,4153],["TIGRES","dt0c",6844,3130,3131,4154,4155,6845,3132,3133,4156,4157],["CLUB LIBRETAD","dt0c",6846,3134,3135,4158,4159,6847,3136,3137,4160,4161],["CLUB NACIONAL","dt0c",6848,3138,3139,4162,4163,6849,3140,3141,4164,4165],["CLUB OLIMPIA","dt0c",6850,3142,3143,4166,4167,6851,3144,3145,4168,4169],["ALIANZA LIMA","dt0c",6852,3146,3147,4170,4171,6853,3148,3149,4172,4173],["SPORT HUANCAYO","dt0c",6854,3150,3151,4174,4175,6855,3152,3153,4176,4177],["JUAN AURICH","dt0c",6856,3154,3155,4178,4179,6857,3156,3157,4180,4181],["DEFENSOR SPORTING","dt0c",6858,3158,3159,4182,4183,6859,3160,3161,4184,4185],["NACIONAL","dt0c",6860,3162,3163,4186,4187,6861,3164,3165,4188,4189],["C.A. PEÑAROL","dt0c",6862,3166,3167,4190,4191,6863,3168,3169,4192,4193],["CARACAS FC","dt0c",6864,3170,3171,4194,4195,6865,3172,3173,4196,4197],["DEPORTIVO TÁCHIRA","dt0c",6866,3174,3175,4198,4199,6867,3176,3177,4200,4201],["ZAMORA F.C.","dt0c",6868,3178,3179,4202,4203,6869,3180,3181,4204,4205],["STADE BRESTOIS 29","dt0f",2741,412,413,924,925,2742,414,415,926,927],["EVIAN THONON GAILLARD","dt0f",2743,416,417,928,929,2744,418,419,930,931],["OLYMPIQUE DE MARSEILLE","dt0f",2745,420,421,932,933,2746,422,423,934,935],["MONTPELLIER HÉRAULT SC","dt0f",2747,424,425,936,937,2748,426,427,938,939],["AS NANCY LORRAINE","dt0f",2749,428,429,940,941,2750,430,431,942,943],["STADE RENNAIS FC","dt0f",2751,432,433,944,945,2752,434,435,946,947],["AS SAINT-ETIENNE","dt0f",2753,436,437,948,949,2754,438,439,950,951],["STADE DE REIMS","dt0f",2755,440,441,952,953,2756,442,443,954,955],["AJAX","dt0f",2757,444,445,956,957,2758,446,447,958,959],["DLC kits","dt0f",2759,448,449,960,961,2760,450,451,962,963],["N.E.C. NIJMEGEN","dt0f",2761,452,453,964,965,2762,454,455,966,967],["DLC kits","dt0f",2763,456,457,968,969,2764,458,459,970,971],["RODA JC KERKRADE","dt0f",2765,460,461,972,973,2766,462,463,974,975],["VITESSE","dt0f",2767,464,465,976,977,2768,466,467,978,979],["VVV-VENLO","dt0f",2769,468,469,980,981,2770,470,471,982,983],["SC BRAGA","dt0f",2771,472,473,984,985,2772,474,475,986,987],["FC PORTO","dt0f",2773,476,477,988,989,2774,478,479,990,991],["GETAFE CF","dt0f",2775,480,481,992,993,2776,482,483,994,995],["MÁLAGA CF","dt0f",2777,484,485,996,997,2778,486,487,998,999],["RCD MALLORCA","dt0f",2779,488,489,1000,1001,2780,490,491,1002,1003],["REAL BETIS","dt0f",2781,492,493,1004,1005,2782,494,495,1006,1007],["REAL ZARAGOZA","dt0f",2783,496,497,1008,1009,2784,498,499,1010,1011],["BESIKTAS JK","dt0f",2785,500,501,1012,1013,2786,502,503,1014,1015],["RSC ANDERLECHT","dt0f",2787,504,505,1016,1017,2788,506,507,1018,1019],["EC BAHIA","dt0f",2789,508,509,1020,1021,2790,510,511,1022,1023],["DLC kits","dt0f",2791,512,513,1024,1025,2792,514,515,1026,1027],["DLC kits","dt0f",2793,516,517,1028,1029,2794,518,519,1030,1031],["DLC kits","dt0f",2795,520,521,1032,1033,2796,522,523,1034,1035],["DLC kits","dt0f",2797,524,525,1036,1037,2798,526,527,1038,1039],["DLC kits","dt0f",2799,528,529,1040,1041,2800,530,531,1042,1043],["PESCARA","dt0f",2801,532,533,1044,1045,2802,534,535,1046,1047],["SC BASTIA","dt0f",2803,536,537,1048,1049,2804,538,539,1050,1051],["PAOK FC","dt0f",2805,540,541,1052,1053,2806,542,543,1054,1055],["DLC kits","dt0f",2807,544,545,1056,1057,2808,546,547,1058,1059],["VALENCIENNES FC","dt0f",2809,548,549,1060,1061,2810,550,551,1062,1063],["FC LORIENT","dt0f",2811,552,553,1064,1065,2812,554,555,1066,1067],["OLYMPIQUE LYONNAIS","dt0f",2813,556,557,1068,1069,2814,558,559,1070,1071],["OGC NICE","dt0f",2815,560,561,1072,1073,2816,562,563,1074,1075],["ACF FIORENTINA","dt0f",2817,564,565,1076,1077,2818,566,567,1078,1079],["SC CORINTHIANS","dt0f",2819,568,569,1080,1081,2820,570,571,1082,1083],["CR FLAMENGO","dt0f",2821,572,573,1084,1085,2822,574,575,1086,1087],["ESTAC TROYES","dt0f",2823,576,577,1088,1089,2824,578,579,1090,1091],["AC AJACCIO","dt0f",2825,580,581,1092,1093,2826,582,583,1094,1095],["TOULOUSE FC","dt0f",2827,584,585,1096,1097,2828,586,587,1098,1099],["TORINO FC","dt0f",2829,588,589,1100,1101,2830,590,591,1102,1103],["DLC kits","dt0f",2831,592,593,1104,1105,2832,594,595,1106,1107],["DLC kits","dt0f",2833,596,597,1108,1109,2834,598,599,1110,1111],["DLC kits","dt0f",2835,600,601,1112,1113,2836,602,603,1114,1115],["DLC kits","dt0f",2837,604,605,1116,1117,2838,606,607,1118,1119],["DLC kits","dt0f",2839,608,609,1120,1121,2840,610,611,1122,1123],["DLC kits","dt0f",2841,612,613,1124,1125,2842,614,615,1126,1127],["DLC kits","dt0f",2843,616,617,1128,1129,2844,618,619,1130,1131],["DLC kits","dt0f",2845,620,621,1132,1133,2846,622,623,1134,1135],["DLC kits","dt0f",2847,624,625,1136,1137,2848,626,627,1138,1139],["DLC kits","dt0f",2849,628,629,1140,1141,2850,630,631,1142,1143],["DLC kits","dt0f",2851,632,633,1144,1145,2852,634,635,1146,1147],["DLC kits","dt0f",2853,636,637,1148,1149,2854,638,639,1150,1151],["DLC kits","dt0f",2855,640,641,1152,1153,2856,642,643,1154,1155],["DLC kits","dt0f",2857,644,645,1156,1157,2858,646,647,1158,1159],["DLC kits","dt0f",2859,648,649,1160,1161,2860,650,651,1162,1163],["DLC kits","dt0f",2861,652,653,1164,1165,2862,654,655,1166,1167],["DLC kits","dt0f",2863,656,657,1168,1169,2864,658,659,1170,1171],["DLC kits","dt0f",2865,660,661,1172,1173,2866,662,663,1174,1175],["DLC kits","dt0f",2867,664,665,1176,1177,2868,666,667,1178,1179],["DLC kits","dt0f",2869,668,669,1180,1181,2870,670,671,1182,1183],["DLC kits","dt0f",2871,672,673,1184,1185,2872,674,675,1186,1187],["DLC kits","dt0f",2873,676,677,1188,1189,2874,678,679,1190,1191],["DLC kits","dt0f",2875,680,681,1192,1193,2876,682,683,1194,1195],["DLC kits","dt0f",2877,684,685,1196,1197,2878,686,687,1198,1199],["DLC kits","dt0f",2879,688,689,1200,1201,2880,690,691,1202,1203],["DLC kits","dt0f",2881,692,693,1204,1205,2882,694,695,1206,1207],["DLC kits","dt0f",2883,696,697,1208,1209,2884,698,699,1210,1211],["DLC kits","dt0f",2885,700,701,1212,1213,2886,702,703,1214,1215],["DLC kits","dt0f",2887,704,705,1216,1217,2888,706,707,1218,1219],["DLC kits","dt0f",2889,708,709,1220,1221,2890,710,711,1222,1223],["DLC kits","dt0f",2891,712,713,1224,1225,2892,714,715,1226,1227],["DLC kits","dt0f",2893,716,717,1228,1229,2894,718,719,1230,1231],["DLC kits","dt0f",2895,720,721,1232,1233,2896,722,723,1234,1235],["DLC kits","dt0f",2897,724,725,1236,1237,2898,726,727,1238,1239],["DLC kits","dt0f",2899,728,729,1240,1241,2900,730,731,1242,1243],["DLC kits","dt0f",2901,732,733,1244,1245,2902,734,735,1246,1247],["DLC kits","dt0f",2903,736,737,1248,1249,2904,738,739,1250,1251],["DLC kits","dt0f",2905,740,741,1252,1253,2906,742,743,1254,1255],["DLC kits","dt0f",2907,744,745,1256,1257,2908,746,747,1258,1259],["DLC kits","dt0f",2909,748,749,1260,1261,2910,750,751,1262,1263],["DLC kits","dt0f",2911,752,753,1264,1265,2912,754,755,1266,1267],["DLC kits","dt0f",2913,756,757,1268,1269,2914,758,759,1270,1271],["DLC kits","dt0f",2915,760,761,1272,1273,2916,762,763,1274,1275],["DLC kits","dt0f",2917,764,765,1276,1277,2918,766,767,1278,1279],["DLC kits","dt0f",2919,768,769,1280,1281,2920,770,771,1282,1283],["DLC kits","dt0f",2921,772,773,1284,1285,2922,774,775,1286,1287],["DLC kits","dt0f",2923,776,777,1288,1289,2924,778,779,1290,1291],["DLC kits","dt0f",2925,780,781,1292,1293,2926,782,783,1294,1295],["DLC kits","dt0f",2927,784,785,1296,1297,2928,786,787,1298,1299],["DLC kits","dt0f",2929,788,789,1300,1301,2930,790,791,1302,1303],["DLC kits","dt0f",2931,792,793,1304,1305,2932,794,795,1306,1307],["DLC kits","dt0f",2933,796,797,1308,1309,2934,798,799,1310,1311],["DLC kits","dt0f",2935,800,801,1312,1313,2936,802,803,1314,1315],["DLC kits","dt0f",2937,804,805,1316,1317,2938,806,807,1318,1319],["DLC kits","dt0f",2939,808,809,1320,1321,2940,810,811,1322,1323],["DLC kits","dt0f",2941,812,813,1324,1325,2942,814,815,1326,1327],["DLC kits","dt0f",2943,816,817,1328,1329,2944,818,819,1330,1331],["DLC kits","dt0f",2945,820,821,1332,1333,2946,822,823,1334,1335],["DLC kits","dt0f",2947,824,825,1336,1337,2948,826,827,1338,1339],["DLC kits","dt0f",2949,828,829,1340,1341,2950,830,831,1342,1343],["DLC kits","dt0f",2951,832,833,1344,1345,2952,834,835,1346,1347],["DLC kits","dt0f",2953,836,837,1348,1349,2954,838,839,1350,1351],["DLC kits","dt0f",2955,840,841,1352,1353,2956,842,843,1354,1355],["DLC kits","dt0f",2957,844,845,1356,1357,2958,846,847,1358,1359],["DLC kits","dt0f",2959,848,849,1360,1361,2960,850,851,1362,1363],["DLC kits","dt0f",2961,852,853,1364,1365,2962,854,855,1366,1367],["DLC kits","dt0f",2963,856,857,1368,1369,2964,858,859,1370,1371],["DLC kits","dt0f",2965,860,861,1372,1373,2966,862,863,1374,1375],["DLC kits","dt0f",2967,864,865,1376,1377,2968,866,867,1378,1379],["DLC kits","dt0f",2969,868,869,1380,1381,2970,870,871,1382,1383],["DLC kits","dt0f",2971,872,873,1384,1385,2972,874,875,1386,1387],["DLC kits","dt0f",2973,876,877,1388,1389,2974,878,879,1390,1391],["DLC kits","dt0f",2975,880,881,1392,1393,2976,882,883,1394,1395],["DLC kits","dt0f",2977,884,885,1396,1397,2978,886,887,1398,1399],["DLC kits","dt0f",2979,888,889,1400,1401,2980,890,891,1402,1403],["DLC kits","dt0f",2981,892,893,1404,1405,2982,894,895,1406,1407],["DLC kits","dt0f",2983,896,897,1408,1409,2984,898,899,1410,1411],["DLC kits","dt0f",2985,900,901,1412,1413,2986,902,903,1414,1415],["DLC kits","dt0f",2987,904,905,1416,1417,2988,906,907,1418,1419],["DLC kits","dt0f",2989,908,909,1420,1421,2990,910,911,1422,1423],["DLC kits","dt0f",2991,912,913,1424,1425,2992,914,915,1426,1427],["DLC kits","dt0f",2993,916,917,1428,1429,2994,918,919,1430,1431],["DLC kits","dt0f",2995,920,921,1432,1433,2996,922,923,1434,1435]]; // [nama,img,gk,fontH,fontA,nrH,nrA,pl,fontH2,fontA2,numH,numA]
+async function zdeflate(u8){
+  if(typeof CompressionStream!=="undefined"){
+    const cs=new CompressionStream("deflate"),w=cs.writable.getWriter();w.write(u8);w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  // cadangan: blok "stored" (valid, tanpa kompresi)
+  const out=[0x78,0x01];let a=1,b=0;
+  for(let i=0;i<u8.length;i++){a=(a+u8[i])%65521;b=(b+a)%65521}
+  const parts=[new Uint8Array(out)];
+  for(let i=0;i<u8.length||i===0;i+=65535){const n=Math.min(65535,u8.length-i),h=new Uint8Array(5);
+    h[0]=i+n>=u8.length?1:0;h[1]=n&255;h[2]=n>>8;h[3]=~n&255;h[4]=(~n>>8)&255;parts.push(h,u8.subarray(i,i+n));if(!u8.length)break}
+  parts.push(new Uint8Array([b>>8,b&255,a>>8,a&255]));
+  let len=0;for(const x of parts)len+=x.length;const r=new Uint8Array(len);let o=0;for(const x of parts){r.set(x,o);o+=x.length}return r;
+}
+async function zinflate(u8){
+  const ds=new DecompressionStream("deflate"),w=ds.writable.getWriter();w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+function concatU8(a){let n=0;for(const x of a)n+=x.length;const r=new Uint8Array(n);let o=0;for(const x of a){r.set(x,o);o+=x.length}return r}
+async function decodePNG(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf),sig=[137,80,78,71,13,10,26,10];
+  for(let i=0;i<8;i++) if(u[i]!==sig[i]) throw new Error("bukan file PNG");
+  let p=8,w=0,h=0,depth=0,ct=0,il=0,plte=null,trns=null;const idat=[];
+  while(p+8<=u.length){
+    const len=dv.getUint32(p),t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);
+    if(t==="IHDR"){w=dv.getUint32(p+8);h=dv.getUint32(p+12);depth=u[p+16];ct=u[p+17];il=u[p+20]}
+    else if(t==="PLTE")plte=u.subarray(p+8,p+8+len);
+    else if(t==="tRNS")trns=u.subarray(p+8,p+8+len);
+    else if(t==="IDAT")idat.push(u.subarray(p+8,p+8+len));
+    else if(t==="IEND")break;
+    p+=12+len;
+  }
+  if(ct===3&&depth===8&&!il&&plte){ // PNG berpalet 8-bit: jalur eksak
+    const raw=await zinflate(concatU8(idat)),idx=new Uint8Array(w*h),st=w+1;
+    for(let y=0;y<h;y++){
+      const f=raw[y*st];
+      for(let x=0;x<w;x++){
+        const v=raw[y*st+1+x],a=x?idx[y*w+x-1]:0,b=y?idx[(y-1)*w+x]:0,c=(x&&y)?idx[(y-1)*w+x-1]:0;let r;
+        if(f===0)r=v;else if(f===1)r=v+a;else if(f===2)r=v+b;else if(f===3)r=v+((a+b)>>1);
+        else{const pp=a+b-c,pa=Math.abs(pp-a),pb=Math.abs(pp-b),pc=Math.abs(pp-c);r=v+((pa<=pb&&pa<=pc)?a:(pb<=pc?b:c))}
+        idx[y*w+x]=r&255;
+      }
+    }
+    const pal=new Uint8Array(1024);
+    for(let i=0;i<256;i++){const ok=i*3+2<plte.length;pal[i*4]=ok?plte[i*3]:0;pal[i*4+1]=ok?plte[i*3+1]:0;pal[i*4+2]=ok?plte[i*3+2]:0;pal[i*4+3]=(trns&&i<trns.length)?trns[i]:255}
+    return {w,h,pal,idx};
+  }
+  const bmp=await createImageBitmap(new Blob([buf],{type:"image/png"}));
+  const cv=document.createElement("canvas");cv.width=bmp.width;cv.height=bmp.height;
+  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(bmp,0,0);
+  return quantize(bmp.width,bmp.height,cx.getImageData(0,0,bmp.width,bmp.height).data);
+}
+function quantize(w,h,rgba){
+  const n=w*h,keys=new Uint32Array(n),hist=new Map();
+  for(let i=0;i<n;i++){let r=rgba[i*4],g=rgba[i*4+1],b=rgba[i*4+2],a=rgba[i*4+3];if(!a)r=g=b=0;
+    const k=((r<<24)|(g<<16)|(b<<8)|a)>>>0;keys[i]=k;hist.set(k,(hist.get(k)||0)+1)}
+  const cols=[...hist.entries()].map(([k,c])=>({k,c,v:[k>>>24,(k>>>16)&255,(k>>>8)&255,k&255]}));
+  let boxes=[cols];
+  while(boxes.length<256){
+    let bi=-1,bs=0,bc=0;
+    boxes.forEach((bx,i)=>{if(bx.length<2)return;for(let c=0;c<4;c++){let lo=255,hi=0;for(const e of bx){if(e.v[c]<lo)lo=e.v[c];if(e.v[c]>hi)hi=e.v[c]}
+      const sc=(hi-lo)*(c===3?1.2:1);if(sc>bs){bs=sc;bi=i;bc=c}}});
+    if(bi<0)break;
+    const bx=boxes[bi].sort((x,y)=>x.v[bc]-y.v[bc]);let tot=0;for(const e of bx)tot+=e.c;let acc=0,cut=1;
+    for(let i=0;i<bx.length-1;i++){acc+=bx[i].c;cut=i+1;if(acc>=tot/2)break}
+    boxes.splice(bi,1,bx.slice(0,cut),bx.slice(cut));
+  }
+  const pal=new Uint8Array(1024),map=new Map();
+  boxes.forEach((bx,i)=>{let t=0,s=[0,0,0,0];for(const e of bx){t+=e.c;for(let c=0;c<4;c++)s[c]+=e.v[c]*e.c;map.set(e.k,i)}
+    for(let c=0;c<4;c++)pal[i*4+c]=Math.round(s[c]/t)});
+  for(let i=boxes.length;i<256;i++)pal[i*4+3]=255;
+  const idx=new Uint8Array(n);for(let i=0;i<n;i++)idx[i]=map.get(keys[i]);
+  return {w,h,pal,idx};
+}
+function texBlock(t){
+  const b=new Uint8Array(16+1024+t.w*t.h);b.set([0x57,0x45,0x30,0x30,0,0,3,8],0);
+  b[8]=t.w&255;b[9]=t.w>>8;b[10]=t.h&255;b[11]=t.h>>8;b.set([0x10,0,0x10,4],12);
+  b.set(t.pal,16);b.set(t.idx,16+1024);return b;
+}
+function buildRaw(blocks){
+  let tot=0x20;for(const b of blocks)tot+=b.length;
+  const raw=new Uint8Array(tot),dv=new DataView(raw.buffer);dv.setUint32(0,blocks.length,true);dv.setUint32(4,8,true);
+  let off=0x20;blocks.forEach((b,i)=>{dv.setUint32(8+12*i,off,true);dv.setUint32(12+12*i,b.length,true);dv.setInt32(16+12*i,-16,true);raw.set(b,off);off+=b.length});
+  return raw;
+}
+async function wrapBin(raw){
+  const z=await zdeflate(raw),len=(16+z.length+15)&~15,out=new Uint8Array(len),dv=new DataView(out.buffer);
+  out.set([0,1,1,0x57,0x45,0x53,0x59,0x53]);dv.setUint32(8,z.length,true);dv.setUint32(12,raw.length,true);out.set(z,16);return out;
+}
+async function parseBin(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(u8.length<24||String.fromCharCode(...u8.subarray(3,8))!=="WESYS")throw new Error("bukan file .bin PES (WESYS)");
+  const raw=await zinflate(u8.subarray(16,16+dv.getUint32(8,true))),rv=new DataView(raw.buffer),n=rv.getUint32(0,true),blocks=[];
+  for(let i=0;i<n;i++){const o=rv.getUint32(8+12*i,true),sz=rv.getUint32(12+12*i,true);blocks.push(raw.slice(o,o+sz))}
+  return blocks;
+}
+// ---- UI kit ----
+const KK=[["pa","Pemain A (home)"],["pb","Pemain B (away)"],["ga","Kiper A"],["gb","Kiper B"]];
+const KS=[["sPl","Slot kit pemain"],["sGk","Slot kit kiper"],["nPa","Nomor pemain A"],["nPb","Nomor pemain B"],["nGa","Nomor kiper A"],["nGb","Nomor kiper B"],["fPa","Font pemain A"],["fPb","Font pemain B"],["fGa","Font kiper A"],["fGb","Font kiper B"]];
+const kf={pa:{},pb:{},ga:{},gb:{}},kbase={p:null,g:null};let kout=[];
+const KV=(()=>{const c={};KITS.forEach(k=>{const n=k[0].toUpperCase();c[n]=(c[n]||0)+1});
+  return KITS.map(k=>c[k[0].toUpperCase()]>1?`${k[0]} [${k[1]} ${k[2]}/${k[7]}]`:k[0])})();
+$("kteams").innerHTML=KITS.map((k,i)=>`<option value="${esc(KV[i])}">${k[1]} · kit ${k[2]}/${k[7]}</option>`).join("");
+$("kslots").innerHTML=KS.map(([id,l])=>`<label>${l}<input type="number" id="${id}" min="0" placeholder="—"></label>`).join("");
+$("kfiles").innerHTML=KK.map(([k,l])=>`<tr><td>${l}</td>`+["kit","num","font"].map(t=>`<td><label class="btn sec">pilih<input type="file" accept="image/png" hidden data-k="${k}" data-t="${t}"></label><span id="n_${k}_${t}">—</span></td>`).join("")+`</tr>`).join("");
+$("kbase").innerHTML=[["p","Kit pemain asli (opsional)"],["g","Kit kiper asli (opsional)"]].map(([k,l])=>`<label class="btn sec" style="padding:6px 10px;font-size:13px">${l}<input type="file" hidden data-b="${k}"></label>`).join("");
+function kmsg(t,e){const m=$("kmsg");m.textContent=t;m.style.color=e?"var(--err)":""}
+function fillSlots(name){
+  const q=name.trim().toUpperCase();let i=KV.findIndex(x=>x.toUpperCase()===q);if(i<0)i=KITS.findIndex(x=>x[0].toUpperCase()===q);if(i<0)return false;const k=KITS[i];
+  $("sGk").value=k[2];$("nGa").value=k[5];$("nGb").value=k[6];$("sPl").value=k[7];$("nPa").value=k[10];$("nPb").value=k[11];
+  $("fGa").value=k[3];$("fGb").value=k[4];$("fPa").value=k[8];$("fPb").value=k[9];return true;
+}
+$("kteam").addEventListener("input",e=>{fillSlots(e.target.value)});
+$("kfiles").addEventListener("change",e=>{
+  const i=e.target;if(!i.dataset.k)return;const f=i.files[0];kf[i.dataset.k][i.dataset.t]=f||null;{const sp=$(`n_${i.dataset.k}_${i.dataset.t}`);sp.textContent=f?f.name:"—";sp.className=f?"ok":""}
+});
+$("kbase").addEventListener("change",async e=>{
+  const i=e.target,f=i.files[0];if(!f)return;
+  try{kbase[i.dataset.b]=await parseBin(new Uint8Array(await f.arrayBuffer()));kmsg("File asli dimuat: "+f.name+" ("+kbase[i.dataset.b].length+" tekstur)")}
+  catch(x){kbase[i.dataset.b]=null;kmsg(f.name+": "+x.message,1)}
+});
+$("kdir").addEventListener("change",e=>{
+  const rx=/(?:^|\/)([^/]+)\/(pa|pb|ga|gb)\/(kit|numbers|font)\.png$/i,found=[];
+  for(const f of e.target.files){const m=(f.webkitRelativePath||"").match(rx);if(m)found.push({team:m[1],k:m[2].toLowerCase(),t:({kit:"kit",numbers:"num",font:"font"})[m[3].toLowerCase()],f})}
+  if(!found.length){kmsg("Tidak ada struktur <tim>/pa|pb|ga|gb/kit.png di folder itu.",1);return}
+  const cur=$("kteam").value.trim().toUpperCase(),teams=[...new Set(found.map(x=>x.team))];
+  const team=teams.find(t=>t.toUpperCase()===cur)||teams[0];
+  $("kteam").value=team;fillSlots(team);
+  for(const x of found.filter(x=>x.team===team)){kf[x.k][x.t]=x.f;{const sp=$(`n_${x.k}_${x.t}`);sp.textContent=x.f.name;sp.className="ok"}}
+  kmsg("Folder dibaca: "+team+(teams.length>1?" (ada "+teams.length+" tim di folder, dipakai yang ini)":"")+(KITS.some(k=>k[0].toUpperCase()===team.toUpperCase())?"":" — tim tidak ada di daftar, isi slot manual."));
+});
+async function texFrom(file,w,h,label){
+  if(!file)return null;const t=await decodePNG(await file.arrayBuffer());
+  if(t.w!==w||t.h!==h)throw new Error(`${label}: ukuran ${t.w}×${t.h}, harus ${w}×${h}`);
+  return texBlock(t);
+}
+const slotv=id=>{const v=parseInt($(id).value,10);return Number.isFinite(v)&&v>=0?v:null};
+$("kbuild").addEventListener("click",async()=>{
+  kout=[];$("kres").innerHTML="";kmsg("Memproses…");
+  try{
+    const notes=[];
+    for(const [g,sid,a,b,lab] of [["p","sPl","pa","pb","kit pemain"],["g","sGk","ga","gb","kit kiper"]]){
+      const ta=await texFrom(kf[a].kit,1024,512,lab+" "+a),tb=await texFrom(kf[b].kit,1024,512,lab+" "+b);
+      if(!ta&&!tb)continue;
+      const s=slotv(sid);if(s===null)throw new Error("Isi "+(g==="p"?"slot kit pemain":"slot kit kiper"));
+      const bl=[ta,tb],base=kbase[g];
+      if(base)for(let i=0;i<2;i++)if(!bl[i]&&base[i])bl[i]=base[i];
+      if(!bl[0]||!bl[1]){const x=bl[0]||bl[1];if(!bl[0]||!bl[1])notes.push(lab+": hanya 1 PNG, tekstur satunya disalin");bl[0]=bl[0]||x;bl[1]=bl[1]||x}
+      kout.push({name:`unnamed_${s}.bin`,data:await wrapBin(buildRaw(bl)),what:lab+" ("+a+" + "+b+")"});
+    }
+    for(const [k,sid,lab] of [["pa","nPa","nomor pemain A"],["pb","nPb","nomor pemain B"],["ga","nGa","nomor kiper A"],["gb","nGb","nomor kiper B"]]){
+      const t=await texFrom(kf[k].num,512,256,lab);if(!t)continue;
+      const s=slotv(sid);if(s===null)throw new Error("Isi slot "+lab);
+      kout.push({name:`unnamed_${s}.bin`,data:await wrapBin(buildRaw([t])),what:lab});
+    }
+    for(const [k,sid,lab] of [["pa","fPa","font pemain A"],["pb","fPb","font pemain B"],["ga","fGa","font kiper A"],["gb","fGb","font kiper B"]]){
+      const t=await texFrom(kf[k].font,256,64,lab);if(!t)continue;
+      const s=slotv(sid);if(s===null)throw new Error("Isi slot "+lab);
+      kout.push({name:`unnamed_${s}.bin`,data:await wrapBin(buildRaw([t])),what:lab});
+    }
+    if(!kout.length){kmsg("Pilih minimal satu PNG.",1);return}
+    const names=kout.map(x=>x.name);if(new Set(names).size!==names.length)throw new Error("Dua file memakai slot yang sama: "+names.find((n,i)=>names.indexOf(n)!==i));
+    $("kres").innerHTML=kout.map((o,i)=>`<div class="u"><div class="t"><span class="out">${o.name}</span><span class="sub" style="margin:0">${(o.data.length/1024).toFixed(0)} KB · ${esc(o.what)}</span><button data-i="${i}">Simpan</button></div></div>`).join("");
+    $("kzip").hidden=kout.length<2;kmsg("Selesai: "+kout.length+" file."+(notes.length?" "+notes.join("; ")+".":""));
+  }catch(x){console.error(x.stack||x);kmsg(x.message,1)}
+});
+$("kres").addEventListener("click",e=>{const i=e.target.dataset.i;if(i!==undefined)saveBin(kout[i].name,kout[i].data,"application/octet-stream")});
+$("kzip").addEventListener("click",()=>saveBin("kit_bin.zip",makeZip(kout.map(o=>({name:o.name,data:o.data}))),"application/zip"));
+
+window.__kit={decodePNG,texBlock,buildRaw,wrapBin,parseBin,quantize};
+
+
+// ===== Relink + simpan EDIT.bin (enkripsi balik, diverifikasi roundtrip) =====
+const CRC16T=(()=>{const t=[];for(let i=0;i<256;i++){let a=(i<<8)&0xffff;for(let k=0;k<8;k++)a=(a&0x8000)?(((a<<1)^0x1021)&0xffff):((a<<1)&0xffff);t.push(a)}return t})();
+function crc16(u,from,to){let c=0;for(let i=from;i<to;i++)c=((c<<8)&0xffff)^CRC16T[((c>>8)&255)^u[i]];return(~c)&0xffff}
+function lcgXor(b,from,to,seed){let eax=seed&0xffff;for(let i=from;i<to;i++){const ecx=eax,edx=eax;eax=(Math.imul(eax,0x41c64e6d)+0x3039)|0;b[i]^=(edx>>>((ecx>>>16)&15))&255}}
+function encryptEdit(plain){
+  const b=new Uint8Array(plain),n=b.length,dv=new DataView(b.buffer);
+  dv.setUint32(0x310,0,true);
+  dv.setUint32(0x310,crc32(b.subarray(0x308)),true);
+  dv.setUint16(0x304,crc16(b,0x308,n),true);
+  dv.setUint16(0x306,crc16(b,0,0x306),true);
+  lcgXor(b,0x308,n,dv.getUint16(0x306,true)^dv.getUint16(0x304,true));
+  lcgXor(b,4,0x306,dv.getUint16(0x306,true));
+  return b;
+}
+const modeKey=p=>{const n=editBuf[p.off+199]>>4;return n&1?"build":(n&4||p.face!==1)?"special":"default"};
+const MODE_NAME={default:"Default",special:"Special",build:"Build"};
+const modeOf=p=>MODE_NAME[modeKey(p)]+((editBuf[p.off+199]>>4)&4?" · Special hair":"");
+const pending=new Map(); let rsel=null;
+const FACE_MIN=131,FACE_MAX=2007,HAIR_MIN=4206,HAIR_MAX=6082;
+function usedSlots(){
+  const uf=new Set(),uh=new Set();
+  for(const p of players){const n=editBuf[p.off+199]>>4;if(n!==0)uf.add(p.face+FACE_ADD);uh.add(p.hair+HAIR_ADD)}
+  for(const [id,c] of pending){uf.add(c.face);uh.add(c.hair)}
+  return {uf,uh};
+}
+function rmsg(t,e){const m=$("rmsg");m.textContent=t;m.style.color=e?"var(--err)":""}
+function renderRelink(){
+  const ok=!!editBuf;$("rneed").hidden=ok;$("rcard").hidden=!ok;
+  $("rpend").hidden=!ok||pending.size===0;
+  if(!ok)return;
+  $("rcnt").textContent="("+pending.size+")";
+  $("rpl").innerHTML=[...pending.entries()].map(([id,c])=>{const p=players.find(x=>x.id===id);
+    return `<div class="u"><div class="t"><b class="grow">${esc(p.name)} <span class="sub">ID ${id}</span></b><button class="sec" data-del="${id}">Hapus</button></div>
+    <div class="hint" style="margin-top:2px">${MODE_NAME[c.mode]}${c.sph?" · Special hair":""} · Face ${c.face} · Hair ${c.hair}</div></div>`}).join("");
+}
+function selectPlayer(p){
+  rsel=p;$("rform").hidden=false;$("rname").textContent=p.name;$("rid").textContent="ID "+p.id;
+  const c=pending.get(p.id);
+  $("rcur").textContent="Sekarang: "+modeOf(p)+" · Face "+(p.face+FACE_ADD)+" · Hair "+(p.hair+HAIR_ADD);
+  $("rmode").value=c?c.mode:modeKey(p);$("rsphair").checked=c?c.sph:!!((editBuf[p.off+199]>>4)&4);
+  $("rface").value=c?c.face:p.face+FACE_ADD;$("rhair").value=c?c.hair:p.hair+HAIR_ADD;$("rfreelist").innerHTML="";updRinfo();
+}
+function updRinfo(){
+  if(!rsel)return;const f=+$("rface").value,h=+$("rhair").value,{uf,uh}=usedSlots();let t=[];
+  if(f<FACE_MIN||f>FACE_MAX)t.push("Face di luar rentang 131–2007.");else if(uf.has(f)&&f!==rsel.face+FACE_ADD)t.push("Face "+f+" sudah dipakai pemain lain.");
+  if(h<HAIR_MIN||h>HAIR_MAX)t.push("Hair di luar rentang 4206–6082.");else if(uh.has(h)&&h!==rsel.hair+HAIR_ADD)t.push("Hair "+h+" juga dipakai pemain lain (hair generik boleh dipakai bersama).");
+  $("rinfo").textContent=t.join(" ");
+}
+$("rq").addEventListener("input",()=>{
+  const q=$("rq").value.trim().toLowerCase();if(!editBuf||q.length<2){$("rlist").innerHTML="";return}
+  const r=players.filter(p=>p.name.toLowerCase().includes(q)||String(p.id)===q).slice(0,8);
+  $("rlist").innerHTML=r.map(p=>`<div class="u"><div class="t"><span class="grow">${esc(p.name)} <span class="sub">ID ${p.id}</span></span><button class="sec" data-pid="${p.id}">Pilih</button></div></div>`).join("")||'<div class="hint">Tidak ditemukan.</div>';
+});
+$("rlist").addEventListener("click",e=>{const id=e.target.dataset.pid;if(id){selectPlayer(players.find(p=>p.id===+id));$("rlist").innerHTML="";$("rq").value=""}});
+$("rface").addEventListener("input",updRinfo);$("rhair").addEventListener("input",updRinfo);
+$("rfree").addEventListener("click",()=>{
+  const {uf,uh}=usedSlots(),ff=[],hh=[];
+  for(let v=FACE_MIN+1;v<=FACE_MAX&&ff.length<8;v++)if(!uf.has(v))ff.push(v);
+  for(let v=HAIR_MIN+1;v<=HAIR_MAX&&hh.length<8;v++)if(!uh.has(v))hh.push(v);
+  const chip=(k,v)=>`<button class="sec" style="padding:5px 10px;margin:3px 3px 0 0" data-fill="${k}" data-v="${v}">${v}</button>`;
+  $("rfreelist").innerHTML="Face kosong: "+(ff.map(v=>chip("face",v)).join("")||"—")+"<br>Hair kosong: "+(hh.map(v=>chip("hair",v)).join("")||"—")+'<div class="hint">Kosong = tidak dipakai pemain mana pun di EDIT.bin ini.</div>';
+});
+$("rfreelist").addEventListener("click",e=>{const k=e.target.dataset.fill;if(k){$(k==="face"?"rface":"rhair").value=e.target.dataset.v;updRinfo()}});
+$("radd").addEventListener("click",()=>{
+  if(!rsel)return;const f=+$("rface").value,h=+$("rhair").value;
+  if(!(f>=FACE_MIN&&f<=FACE_MAX&&h>=HAIR_MIN&&h<=HAIR_MAX)){rmsg("Slot di luar rentang yang valid.",1);return}
+  pending.set(rsel.id,{mode:$("rmode").value,face:f,hair:h,sph:$("rsphair").checked});rmsg("");renderRelink();$("rform").hidden=true;rsel=null;
+});
+$("rpl").addEventListener("click",e=>{const id=e.target.dataset.del;if(id){pending.delete(+id);renderRelink()}});
+$("rclear").addEventListener("click",()=>{pending.clear();renderRelink()});
+$("rsave").addEventListener("click",()=>{
+  try{
+    const b=new Uint8Array(editBuf),dv=new DataView(b.buffer);
+    for(const [id,c] of pending){
+      const p=players.find(x=>x.id===id),o=p.off;
+      let nib=b[o+199]>>4;
+      nib=c.mode==="build"?(nib|1):(nib&~1);
+      nib=(c.mode!=="default"&&c.sph)?(nib|4):(nib&~4);
+      b[o+199]=(b[o+199]&15)|(nib<<4);
+      if(c.mode==="default")dv.setUint16(o+202,(dv.getUint16(o+202,true)&0xf800)|1,true);
+      else{
+        if(c.mode==="special")dv.setUint16(o+202,(dv.getUint16(o+202,true)&0xf800)|(c.face-FACE_ADD),true);
+        dv.setUint16(o+200,(dv.getUint16(o+200,true)&0xf800)|(c.hair-HAIR_ADD),true);
+      }
+    }
+    const out=encryptEdit(b);
+    // verifikasi: dekripsi balik harus identik dan semua pemain tetap terbaca
+    const chk=decrypt(out.buffer);for(let i=0;i<b.length;i++)if(chk[i]!==b[i]&&!(i>=0x304&&i<0x314))throw new Error("verifikasi gagal di byte "+i);
+    saveBin("EDIT_relink.bin",out,"application/octet-stream");
+    rmsg("Tersimpan: EDIT_relink.bin ("+pending.size+" pemain diubah). Ganti nama jadi EDIT.bin.");
+  }catch(x){rmsg("Gagal: "+x.message,1)}
+});
+
+// ===== tab =====
+$("tabs").addEventListener("click",e=>{
+  const t=e.target.dataset.tab;if(!t)return;
+  for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.tab===t);
+  for(const s of document.querySelectorAll(".tab"))s.hidden=s.id!=="tab-"+t;
+  try{localStorage.setItem("pes_tab",t)}catch(_){}
+  window.scrollTo(0,0);
+});
+try{const t=localStorage.getItem("pes_tab");if(t)document.querySelector(`#tabs [data-tab="${t}"]`)?.click()}catch(_){}
+
+// untuk pengujian otomatis
+window.__pes={decrypt,parse,encryptEdit,get buf(){return editBuf}};
+</script>
+</body>
+</html>
